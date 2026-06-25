@@ -17,7 +17,7 @@ already ships with — no extra runtime to install).
 Three hooks + one skill + one persistent store:
 
 | Piece | Type | Role |
-|---|---|---|
+| --- | --- | --- |
 | `lesson-detect` | `UserPromptSubmit` hook | Scans your message for correction phrases; flags the turn and reminds Claude to record a lesson. **Never writes on its own.** |
 | `lesson-reflect` | `Stop` hook | If the turn had a correction, asks Claude for a final honest self-reflection before ending (loop-guarded). |
 | `lesson-recall` | `SessionStart` hook | Injects all stored lessons into every new session. Auto-creates the store on first run. |
@@ -76,13 +76,6 @@ costs nothing: Claude judges and records nothing.
 
 Your accumulated `~/.claude/lessons/lessons.md` is **not** deleted (it lives outside the
 plugin). Remove it manually if you want a clean slate.
-
-## Migrating from a manual install
-
-If you previously wired these hooks by hand in `settings.json`, remove that `hooks`
-block and any `~/.claude/hooks/lesson-*.ps1` and `~/.claude/skills/lesson-learned/`
-before installing the plugin — otherwise the hooks fire twice. Keep
-`~/.claude/lessons/lessons.md` (that's your data).
 
 ## License
 
