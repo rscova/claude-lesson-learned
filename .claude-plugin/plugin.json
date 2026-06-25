@@ -1,0 +1,47 @@
+{
+  "name": "lesson-learned",
+  "version": "1.0.0",
+  "description": "Self-improving Claude: captures every mistake (root cause + corrective rule) into persistent memory and reloads it each session so the same error never repeats.",
+  "author": {
+    "name": "Saul Cova",
+    "email": "s.cova.rocamora@gmail.com"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/lesson-recall.js\"",
+            "timeout": 5,
+            "statusMessage": "Loading lessons..."
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/lesson-detect.js\"",
+            "timeout": 5,
+            "statusMessage": "Checking for corrections..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/lesson-reflect.js\"",
+            "timeout": 5,
+            "statusMessage": "Reflecting..."
+          }
+        ]
+      }
+    ]
+  }
+}

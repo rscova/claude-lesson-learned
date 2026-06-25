@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "lesson-learned",
+  "description": "Self-improving Claude — learn from mistakes once, never repeat them.",
+  "owner": {
+    "name": "Saul Cova",
+    "email": "s.cova.rocamora@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "lesson-learned",
+      "description": "Captures each mistake (root cause + corrective rule) into persistent memory and reloads it every session so Claude gets sharper over time. Cross-platform (Windows/macOS/Linux).",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
