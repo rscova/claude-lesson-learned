@@ -7,6 +7,11 @@ var body = lib.bodyAfter(doc);
 assert.strictEqual(body.indexOf('## Group A'), 0, 'body starts right after marker');
 assert.strictEqual(lib.bodyAfter('no marker here'), '', 'no marker -> empty');
 
+// null/undefined inputs must not throw (defaults apply: 6000/30)
+assert.strictEqual(lib.bodyAfter(undefined), '', 'undefined body -> empty');
+assert.strictEqual(lib.countEntries(null), 0, 'null body -> 0 entries');
+assert.ok(!lib.thresholdStatus(null).over, 'null body not over threshold');
+
 // countEntries: counts bullet lines only (not ## headers)
 assert.strictEqual(lib.countEntries(body), 2, 'two bullets counted');
 assert.strictEqual(lib.countEntries('## H\nplain text\n'), 0, 'no bullets -> 0');

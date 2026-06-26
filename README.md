@@ -2,8 +2,8 @@
 
 Make Claude learn from its mistakes **once**, and never repeat them.
 
-Every time Claude makes an error you correct, it records the **root cause** and a
-**corrective rule** into a persistent lessons file. Those lessons are injected back
+Every time Claude makes an error you correct, it stores a terse **corrective rule**
+(root cause folded in) into a persistent lessons file. Those lessons are injected back
 into context at the start of every session — so Claude gets sharper and more precise
 over time, across every project.
 

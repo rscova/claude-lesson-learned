@@ -80,6 +80,10 @@ function bodyAfter(content) {
 }
 
 // Count lesson bullets: lines starting with '- ' (optionally indented).
+// NOTE: terse lessons are one bullet each, so this == lesson count. Legacy
+// verbose lessons (multi-bullet: Error/Root cause/Rule/Context) over-count
+// until consolidated — transient and self-correcting after /lesson-compact.
+// The char threshold is the reliable guard; entry count is a secondary nudge.
 function countEntries(body) {
   var m = String(body || '').match(/^[ \t]*- /gm);
   return m ? m.length : 0;
@@ -87,8 +91,9 @@ function countEntries(body) {
 
 // Size/entry status for the injection body vs the configured thresholds.
 function thresholdStatus(body) {
-  var chars = String(body || '').length;
-  var entries = countEntries(body);
+  var s = String(body || '');
+  var chars = s.length;
+  var entries = countEntries(s);
   return { chars: chars, entries: entries, over: chars > maxChars() || entries > maxEntries() };
 }
 

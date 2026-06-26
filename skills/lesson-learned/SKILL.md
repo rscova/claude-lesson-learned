@@ -7,7 +7,7 @@ description: Use when you made a mistake the user corrected, when a tool or test
 
 ## Overview
 
-Turn a mistake into a durable rule. Each time you err, record `what went wrong → root cause → corrective rule` into persistent memory so future sessions load it and you don't repeat it. Goal: get sharper and more precise over time.
+Turn a mistake into a durable rule. Each time you err, find the `root cause`, then store a terse `corrective rule` (the why folded in) into persistent memory so future sessions load it and you don't repeat it. Goal: get sharper and more precise over time.
 
 **Core principle:** A lesson only counts if (a) you found the *root cause*, not just a symptom, and (b) you store a *rule* concrete enough to change future behavior. Find the cause while analyzing; **store** only the terse rule with the "why" folded in — the stored block is re-injected every session, so every word is recurring token cost.
 
