@@ -1,6 +1,6 @@
 {
   "name": "lesson-learned",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "description": "Self-improving Claude: captures every mistake (root cause + corrective rule) into persistent memory and reloads it each session so the same error never repeats.",
   "author": {
     "name": "Saul Cova",
