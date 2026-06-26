@@ -10,12 +10,15 @@ lib.ensureLessonsFile();
 var content = '';
 try { content = fs.readFileSync(lib.lessonsFile(), 'utf8'); } catch (e) { content = ''; }
 
-var idx = content.indexOf(lib.MARKER);
-if (idx >= 0) {
-  var body = content.slice(idx + lib.MARKER.length).trim();
-  if (body) {
-    process.stdout.write(
-      'LECCIONES GLOBALES APRENDIDAS (no repitas estos errores en ningun proyecto):\n\n' + body
-    );
+var body = lib.bodyAfter(content);
+if (body) {
+  var out = 'LECCIONES GLOBALES APRENDIDAS (no repitas estos errores en ningun proyecto):\n\n' + body;
+  var st = lib.thresholdStatus(body);
+  if (st.over) {
+    var tokens = Math.round(st.chars / 4);
+    out += '\n\n[!] LECCIONES: archivo grande (' + st.entries + ' entradas, ~' + tokens +
+      ' tokens). Esta sesion, si tienes margen, invoca lesson-learned en modo consolidar ' +
+      '(despacha un subagente): agrupa por tema, fusiona duplicados, reescribe terse, poda obsoletas.';
   }
+  process.stdout.write(out);
 }
