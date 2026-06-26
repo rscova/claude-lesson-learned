@@ -9,7 +9,7 @@ description: Use when you made a mistake the user corrected, when a tool or test
 
 Turn a mistake into a durable rule. Each time you err, record `what went wrong → root cause → corrective rule` into persistent memory so future sessions load it and you don't repeat it. Goal: get sharper and more precise over time.
 
-**Core principle:** A lesson only counts if (a) it names a *root cause*, not just a symptom, and (b) it states a *rule* concrete enough to change future behavior.
+**Core principle:** A lesson only counts if (a) you found the *root cause*, not just a symptom, and (b) you store a *rule* concrete enough to change future behavior. Find the cause while analyzing; **store** only the terse rule with the "why" folded in — the stored block is re-injected every session, so every word is recurring token cost.
 
 ## When to Use
 
@@ -40,20 +40,42 @@ Turn a mistake into a durable rule. Each time you err, record `what went wrong �
 
 ## Lesson Format (global `lessons.md`)
 
-Append after the `<!-- lessons-start -->` line:
+Store the tersest form that still prevents the repeat: **one bullet** per lesson — the trigger/scope in bold, then the rule with the cause/why folded in as a short parenthetical. No date, no title header. Append after the `<!-- lessons-start -->` marker:
 
 ```markdown
-### <YYYY-MM-DD> — <short title>
-- **Error:** what I did wrong (one line)
-- **Root cause:** the generalizable cause
-- **Rule:** the concrete rule to follow next time
-- **Context:** (optional) trigger / where it applies
+- **<trigger/scope>:** <rule, with the why folded in (cause → consequence)>.
 ```
+
+Example:
+
+```markdown
+- **Workflow scripts:** never put a backtick in a template-literal prompt (closes it early → parse fail). Build strings as single-quoted lines joined with '\n'.
+```
+
+You still **find the root cause** while analyzing — that is how you derive a good rule — you just do not store it as a separate field. Routine writes only **append** the bullet (after a dedup check); grouping under `##` theme headers is handled by consolidation, so a normal write never has to find or create a section. If an obvious matching `##` group already exists, append under it; otherwise append at the end.
 
 ## Dedup & Pruning
 
-- Before writing, scan the target file for a lesson with the same root cause. Merge into it (sharpen the rule, add the new context) instead of appending a near-copy.
-- If `lessons.md` grows past ~40 entries or has stale/low-value items, prune: drop one-offs, merge overlaps. A tight list stays in context; a bloated one gets ignored.
+- Before writing, scan the target file for a lesson with the same root cause. Merge into it (sharpen the rule, add the new trigger) instead of appending a near-copy.
+- Size is managed by **consolidation**, not by hand. The `lesson-recall` hook compares the injected body against `LESSONS_MAX_CHARS` (default 6000) and `LESSONS_MAX_ENTRIES` (default 30); over either, it appends a reminder to consolidate. The user can also run `/lesson-compact` any time.
+
+## Consolidation (runs in a subagent)
+
+**Triggered when:** the `lesson-recall` reminder appears, OR the user runs `/lesson-compact`.
+**Why a subagent:** the file can be large; the read + full rewrite should not burn main-context tokens.
+
+Dispatch **one** `general-purpose` subagent. Pass it the lessons path (`$CLAUDE_CONFIG_DIR/lessons/lessons.md`, default `~/.claude/lessons/lessons.md`) and these instructions verbatim:
+
+1. Read the file. Operate ONLY on the text after the `<!-- lessons-start -->` marker; leave the header and the marker untouched.
+2. Back up first: copy the file to `lessons.md.bak` (overwrite any prior backup).
+3. Group every lesson under `##` theme headers (e.g. "Workflow / orchestration", "Process / planning", "Concurrency", "Tooling").
+4. Merge duplicates/overlaps: lessons with the same root cause become ONE sharpened bullet.
+5. Rewrite any verbose or old-format entry into the terse one-bullet form (`- **trigger:** rule with why inline`; no date, no `###` header).
+6. Prune stale, one-off, or low-value entries.
+7. Write the result back in place (header + marker + regrouped body).
+8. Return ONLY a one-line receipt: `consolidated: <oldEntries>→<newEntries> entries, <oldChars>→<newChars> chars`.
+
+Do NOT let the subagent invent new lessons or change a rule's meaning — only reorganize, merge, compress, and prune. Show the receipt to the user.
 
 ## How It Loads Back (so the lesson actually works)
 
