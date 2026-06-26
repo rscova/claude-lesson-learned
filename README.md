@@ -51,6 +51,8 @@ store is created automatically the first time it runs.
 - **Automatic:** when you correct Claude ("no, that's wrong", "eso está mal",
   "same mistake again"), the system fires on its own.
 - **Manual:** run `/lesson` (optionally `/lesson <what to record>`) to force a capture.
+- **Consolidate:** run `/lesson-compact` to compress and regroup the lessons file (also
+  auto-suggested when it grows). A subagent does the rewrite; you get a one-line receipt.
 
 ## Where lessons live
 
@@ -58,8 +60,23 @@ store is created automatically the first time it runs.
   (or `$CLAUDE_CONFIG_DIR/lessons/lessons.md`).
 - **Project-specific** lessons: written to that project's memory/`MEMORY.md` if it uses one.
 
-Everything after the `<!-- lessons-start -->` marker in `lessons.md` is what gets
-injected each session. Edit by hand only to prune or merge — keep it short and sharp.
+Everything after the `<!-- lessons-start -->` marker in `lessons.md` is what gets injected
+each session. Lessons are stored terse — one bullet each (`- **trigger:** rule with the
+why inline`), grouped under `##` theme headers, no dates. Prefer `/lesson-compact` over
+hand-editing.
+
+### Keeping it lean
+
+The injected block is a recurring per-session token cost, so the plugin keeps it small:
+
+- **Terse writes** — each lesson is a single bullet with the cause folded into the rule.
+- **Auto-detected growth** — the `lesson-recall` hook compares the injected body against
+  `LESSONS_MAX_CHARS` (default `6000`) and `LESSONS_MAX_ENTRIES` (default `30`); over
+  either, it appends a reminder to consolidate. Override via env vars.
+- **Subagent consolidation** — `/lesson-compact` (or the reminder) dispatches a
+  `general-purpose` subagent that backs up to `lessons.md.bak`, groups by theme, merges
+  duplicates, rewrites verbose entries terse, prunes stale ones, and returns a one-line
+  receipt — keeping the heavy rewrite out of your main context.
 
 ## Tuning detection
 
