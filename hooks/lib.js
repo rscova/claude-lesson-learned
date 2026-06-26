@@ -30,8 +30,10 @@ var SEED = [
   '`lesson-learned` skill. The `lesson-recall` hook injects everything AFTER the',
   'marker below at the start of every session, in every project.',
   '',
-  'Do not edit by hand except to prune/merge entries. Keep the list short and sharp',
-  '(a bloated list stops being read).',
+  'Format: one terse bullet per lesson under `##` theme groups —',
+  '`- **trigger:** rule with the why folded in`. No dates, no titles.',
+  'Consolidation (group/merge/compress/prune) runs via `/lesson-compact` or an',
+  'auto-reminder when the file grows. A bloated list stops being read.',
   '',
   MARKER,
   ''
@@ -61,6 +63,35 @@ function readStdin() {
   });
 }
 
+// Env-backed integer with a positive-default fallback.
+function envInt(name, dflt) {
+  var v = parseInt(process.env[name], 10);
+  return (isFinite(v) && v > 0) ? v : dflt;
+}
+function maxChars() { return envInt('LESSONS_MAX_CHARS', 6000); }
+function maxEntries() { return envInt('LESSONS_MAX_ENTRIES', 30); }
+
+// Trimmed text after the marker. '' if marker missing or nothing follows.
+function bodyAfter(content) {
+  var s = String(content || '');
+  var idx = s.indexOf(MARKER);
+  if (idx < 0) return '';
+  return s.slice(idx + MARKER.length).trim();
+}
+
+// Count lesson bullets: lines starting with '- ' (optionally indented).
+function countEntries(body) {
+  var m = String(body || '').match(/^[ \t]*- /gm);
+  return m ? m.length : 0;
+}
+
+// Size/entry status for the injection body vs the configured thresholds.
+function thresholdStatus(body) {
+  var chars = String(body || '').length;
+  var entries = countEntries(body);
+  return { chars: chars, entries: entries, over: chars > maxChars() || entries > maxEntries() };
+}
+
 module.exports = {
   claudeDir: claudeDir,
   lessonsDir: lessonsDir,
@@ -69,6 +100,11 @@ module.exports = {
   markerFor: markerFor,
   ensureLessonsFile: ensureLessonsFile,
   readStdin: readStdin,
+  maxChars: maxChars,
+  maxEntries: maxEntries,
+  bodyAfter: bodyAfter,
+  countEntries: countEntries,
+  thresholdStatus: thresholdStatus,
   MARKER: MARKER,
   SEED: SEED
 };
