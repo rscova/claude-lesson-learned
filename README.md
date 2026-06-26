@@ -62,14 +62,17 @@ store is created automatically the first time it runs.
 
 Everything after the `<!-- lessons-start -->` marker in `lessons.md` is what gets injected
 each session. Lessons are stored terse — one bullet each (`- **trigger:** rule with the
-why inline`), grouped under `##` theme headers, no dates. Prefer `/lesson-compact` over
-hand-editing.
+why inline`), in caveman-ultra style (articles/filler dropped; identifiers and error
+strings kept exact), grouped under `##` theme headers, no dates. This is baked into the
+skill, so every install gets it by default — no caveman plugin required, no hand-editing.
+Prefer `/lesson-compact` over hand-editing.
 
 ### Keeping it lean
 
 The injected block is a recurring per-session token cost, so the plugin keeps it small:
 
-- **Terse writes** — each lesson is a single bullet with the cause folded into the rule.
+- **Terse writes** — each lesson is a single bullet with the cause folded into the rule,
+  written caveman-ultra (drop articles/filler; keep identifiers and error strings exact).
 - **Auto-detected growth** — the `lesson-recall` hook compares the injected body against
   `LESSONS_MAX_CHARS` (default `6000`) and `LESSONS_MAX_ENTRIES` (default `30`); over
   either, it appends a reminder to consolidate. Override via env vars.

@@ -49,8 +49,10 @@ Store the tersest form that still prevents the repeat: **one bullet** per lesson
 Example:
 
 ```markdown
-- **Workflow scripts:** never put a backtick in a template-literal prompt (closes it early → parse fail). Build strings as single-quoted lines joined with '\n'.
+- **Workflow scripts:** never backtick inside template-literal prompt (closes early → parse fail). Build strings as single-quoted lines joined '\n'.
 ```
+
+**Compression style — caveman-ultra (always on, every writer, no toggle, no dependency on any caveman plugin):** write each bullet in caveman-ultra — drop articles (a/an/the) and filler (just/really/basically/simply); fragments fine; `→` for cause→effect. This governs ONLY the lesson bullet text; it never changes how you write code, commits, or any other output. KEEP EXACT, never compress away: code identifiers, flags, file paths, quoted error strings, and the actionable rule itself. Technical accuracy beats brevity. Goal: fewest tokens that still prevent the repeat.
 
 You still **find the root cause** while analyzing — that is how you derive a good rule — you just do not store it as a separate field. Routine writes only **append** the bullet (after a dedup check); grouping under `##` theme headers is handled by consolidation, so a normal write never has to find or create a section. If an obvious matching `##` group already exists, append under it; otherwise append at the end.
 
@@ -70,7 +72,7 @@ Dispatch **one** `general-purpose` subagent. Pass it the lessons path (`$CLAUDE_
 2. Back up first: copy the file to `lessons.md.bak` (overwrite any prior backup).
 3. Group every lesson under `##` theme headers (e.g. "Workflow / orchestration", "Process / planning", "Concurrency", "Tooling").
 4. Merge duplicates/overlaps: lessons with the same root cause become ONE sharpened bullet.
-5. Rewrite any verbose or old-format entry into the terse one-bullet form (`- **trigger:** rule with why inline`; no date, no `###` header).
+5. Rewrite every entry into the terse one-bullet **caveman-ultra** form (drop articles/filler, fragments, `→`; keep identifiers/flags/paths/error-strings/rule exact; no date, no `###` header). Caveman applies to the bullet text only — never to code.
 6. Prune stale, one-off, or low-value entries.
 7. Write the result back in place (header + marker + regrouped body).
 8. Return ONLY a one-line receipt: `consolidated: <oldEntries>→<newEntries> entries, <oldChars>→<newChars> chars`.
